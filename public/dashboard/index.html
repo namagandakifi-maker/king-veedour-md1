@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>King Veedour MD · Dashboard</title>
+<link rel="stylesheet" href="/style.css" />
+<script src="https://unpkg.com/@simplewebauthn/browser@11/dist/bundle/index.umd.min.js"></script>
+</head>
+<body>
+
+<div id="auth-screen" class="center-screen hidden">
+  <div class="card">
+    <h1 style="color:var(--gold); margin-top:0;">👑 King Veedour MD</h1>
+    <p id="auth-message" style="color:var(--text-dim);">Checking owner setup status...</p>
+
+    <div id="setup-block" class="hidden">
+      <div class="form-row">
+        <label>One-time setup token (shown in the server console)</label>
+        <input id="setup-token" placeholder="paste token here" />
+      </div>
+      <div class="form-row">
+        <label>Name this device</label>
+        <input id="setup-device-name" placeholder="e.g. My iPhone" value="Owner device" />
+      </div>
+      <button id="setup-btn" style="width:100%;">Register Passkey & Claim Ownership</button>
+    </div>
+
+    <div id="login-block" class="hidden">
+      <button id="login-btn" style="width:100%;">Sign in with Passkey</button>
+    </div>
+
+    <p id="auth-error" style="color:var(--red); font-size:13px;"></p>
+  </div>
+</div>
+
+<div id="app" class="layout hidden">
+  <aside class="sidebar">
+    <div class="brand"><h1><span class="crown">👑</span> King Veedour MD</h1></div>
+    <nav id="nav"></nav>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <h2 id="page-title">Dashboard</h2>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="wa-status" class="status-pill offline"><span class="dot"></span> Loading...</span>
+        <button class="ghost" id="logout-btn">Sign out</button>
+      </div>
+    </div>
+    <div id="content"></div>
+  </main>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

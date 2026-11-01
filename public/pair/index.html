@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>King Veedour MD · WhatsApp Pairing</title>
+<link rel="stylesheet" href="/style.css" />
+<script src="https://unpkg.com/@simplewebauthn/browser@11/dist/bundle/index.umd.min.js"></script>
+</head>
+<body>
+<div class="center-screen">
+  <div class="card" style="max-width:420px; width:100%;">
+    <h1 style="color:var(--gold); margin-top:0; text-align:center;">👑 King Veedour MD</h1>
+    <h3 style="text-align:center; color:var(--text-dim); margin-top:0;">WhatsApp Pairing</h3>
+
+    <div id="status-badge" style="text-align:center; margin-bottom:16px;">
+      <span id="status-pill" class="status-pill offline"><span class="dot"></span> Loading...</span>
+    </div>
+
+    <div id="signin-block">
+      <p style="color:var(--text-dim); font-size:13px;">Pairing is owner-only. Sign in with your passkey to continue.</p>
+      <button id="signin-btn" style="width:100%;">Sign in with Passkey</button>
+    </div>
+
+    <div id="pair-block" class="hidden">
+      <div class="form-row">
+        <label>WhatsApp number (with country code)</label>
+        <input id="phone" placeholder="+2348012345678" />
+      </div>
+      <button id="generate-btn" style="width:100%;">Generate Pairing Code</button>
+
+      <div id="code-block" class="hidden" style="text-align:center; margin-top:20px;">
+        <p style="color:var(--text-dim); font-size:13px;">On your phone: WhatsApp → Linked Devices → Link a Device → Link with phone number instead → enter this code:</p>
+        <div id="code-display" style="font-size:32px; font-weight:700; letter-spacing:4px; color:var(--gold-soft); padding:16px; background:#0d110d; border-radius:8px; border:1px solid var(--card-border); margin:10px 0;"></div>
+      </div>
+    </div>
+
+    <div id="connected-block" class="hidden" style="text-align:center;">
+      <p style="font-size:40px; margin:0;">✅</p>
+      <p style="color:var(--green); font-weight:600;">WhatsApp Connected!</p>
+      <p id="connected-number" style="color:var(--text-dim);"></p>
+      <a class="btn" href="/" style="display:inline-block; margin-top:10px;">Go to Dashboard →</a>
+    </div>
+
+    <p id="error" style="color:var(--red); font-size:13px; margin-top:10px;"></p>
+  </div>
+</div>
+<script src="/pair/pair.js"></script>
+</body>
+</html>
