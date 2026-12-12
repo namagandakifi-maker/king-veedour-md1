@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>King Veedour MD — Owner Login</title>
+<link rel="stylesheet" href="/css/style.css" />
+<style>
+  body { display: flex; align-items: center; justify-content: center; }
+  .login-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 36px; width: 100%; max-width: 380px; }
+  .login-box h1 { color: var(--gold-bright); text-align: center; margin-bottom: 4px; }
+  .login-box p { text-align: center; color: var(--text-dim); margin-top: 0; margin-bottom: 24px; font-size: 13px; }
+  .login-box input { width: 100%; margin-bottom: 14px; }
+  .login-box button { width: 100%; padding: 12px; margin-top: 6px; }
+  .err { color: var(--red); font-size: 13px; text-align: center; min-height: 18px; }
+</style>
+</head>
+<body>
+  <div class="login-box">
+    <h1>👑 King Veedour MD</h1>
+    <p>Owner Dashboard — Sign in to continue</p>
+    <input type="password" id="password" placeholder="Password" autocomplete="current-password" />
+    <input type="text" id="pin" placeholder="or PIN" inputmode="numeric" />
+    <div class="err" id="err"></div>
+    <button class="primary" onclick="login()">Sign In</button>
+  </div>
+  <script>
+    async function login() {
+      const password = document.getElementById('password').value;
+      const pin = document.getElementById('pin').value;
+      const errEl = document.getElementById('err');
+      errEl.textContent = '';
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ password, pin })
+        });
+        const data = await res.json();
+        if (!res.ok) { errEl.textContent = data.error || 'Login failed'; return; }
+        window.location.href = '/';
+      } catch (e) {
+        errEl.textContent = 'Could not reach server';
+      }
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
+  </script>
+</body>
+</html>

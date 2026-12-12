@@ -1,26 +1,16 @@
-const { validateSession, SESSION_COOKIE } = require('../auth/webauthn');
+const jwt = require("jsonwebtoken");
 
-/**
- * Attaches req.session if a valid owner session cookie is present.
- * Does NOT block the request -- use requireOwner() for that.
- */
-function attachSession(req, res, next) {
-  const sessionId = req.cookies?.[SESSION_COOKIE];
-  const session = validateSession(sessionId);
-  req.session = session || null;
-  next();
-}
+const JWT_SECRET = process.env.JWT_SECRET || "insecure_default_change_me";
 
-/**
- * Blocks any request that isn't from an authenticated owner device.
- * This is what keeps the control panel from being "publicly controllable
- * by random visitors" as required.
- */
-function requireOwner(req, res, next) {
-  if (!req.session) {
-    return res.status(401).json({ error: 'Not authenticated. Sign in with your passkey.' });
+function requireAuth(req, res, next) {
+  const token = req.cookies?.kvm_token || (req.headers.authorization || "").replace("Bearer ", "");
+  if (!token) return res.status(401).json({ error: "Not authenticated" });
+  try {
+    req.user = jwt.verify(token, JWT_SECRET);
+    next();
+  } catch {
+    return res.status(401).json({ error: "Invalid or expired session" });
   }
-  next();
 }
 
-module.exports = { attachSession, requireOwner };
+module.exports = { requireAuth, JWT_SECRET };

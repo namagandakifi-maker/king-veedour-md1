@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>King Veedour MD — Dashboard</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="layout">
+    <div class="sidebar">
+      <div class="sidebar-brand">
+        <h1>👑 King Veedour MD</h1>
+        <span>v4.0.0 Dashboard</span>
+      </div>
+      <div class="nav-item active" data-section="overview">📊 Dashboard</div>
+      <div class="nav-item" data-section="whatsapp">📱 WhatsApp</div>
+      <div class="nav-item" data-section="commands">⚡ Commands</div>
+      <div class="nav-item" data-section="autofeatures">🔁 Auto Features</div>
+      <div class="nav-item" data-section="groups">👬 Groups</div>
+      <div class="nav-item" data-section="settings">⚙️ Settings</div>
+      <div class="nav-item" data-section="apis">🔌 API Manager</div>
+      <div class="nav-item" data-section="security">🛡️ Security</div>
+      <div class="nav-item" data-section="logs">📜 Logs</div>
+      <div class="nav-item" data-section="server">🖥️ Server</div>
+      <div class="nav-item" data-section="backup">💾 Backup</div>
+      <div class="nav-item" data-section="about">ℹ️ About</div>
+      <div class="nav-item" onclick="logout()">🚪 Logout</div>
+    </div>
+
+    <div class="main">
+      <!-- OVERVIEW -->
+      <div class="section active" id="section-overview">
+        <div class="topbar">
+          <h2>Dashboard Overview</h2>
+          <span class="badge" id="ov-whatsapp-badge">—</span>
+        </div>
+        <div class="grid" id="ov-stats"></div>
+        <div class="card">
+          <h3>Recent Activity</h3>
+          <div id="ov-activity"></div>
+        </div>
+      </div>
+
+      <!-- WHATSAPP -->
+      <div class="section" id="section-whatsapp">
+        <div class="topbar"><h2>WhatsApp Connection</h2></div>
+        <div class="card">
+          <p>Status: <span class="badge" id="wa-status-badge">—</span></p>
+          <p>Open the public pairing page to link a number: <a href="/pair" target="_blank">/pair</a></p>
+          <button class="danger" onclick="logoutWA()">Log Out WhatsApp Session</button>
+        </div>
+      </div>
+
+      <!-- COMMANDS -->
+      <div class="section" id="section-commands">
+        <div class="topbar">
+          <h2>Command Manager</h2>
+          <input type="text" id="cmd-search" placeholder="Search commands..." oninput="loadCommands()" />
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Add Custom Command</h3>
+          <div class="grid" style="grid-template-columns: repeat(auto-fit,minmax(160px,1fr));">
+            <input id="new-cmd-name" placeholder="Command name" />
+            <input id="new-cmd-desc" placeholder="Description" />
+            <input id="new-cmd-category" placeholder="Category (e.g. custom)" />
+            <input id="new-cmd-response" placeholder="Reply text" />
+          </div>
+          <button class="primary" style="margin-top:10px;" onclick="addCommand()">+ Add Command</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Name</th><th>Category</th><th>Permission</th><th>Cooldown</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="cmd-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- AUTO FEATURES -->
+      <div class="section" id="section-autofeatures">
+        <div class="topbar"><h2>Auto Features</h2></div>
+        <div class="grid" id="auto-features-grid"></div>
+      </div>
+
+      <!-- GROUPS -->
+      <div class="section" id="section-groups">
+        <div class="topbar"><h2>Group Management</h2></div>
+        <div class="card">
+          <p>Group moderation commands run from WhatsApp chat: <code>.tagall</code>, <code>.promote</code>, <code>.demote</code>, <code>.kick</code>, <code>.add</code>, <code>.mute</code>, <code>.unmute</code>, <code>.setgname</code>, <code>.setgdesc</code>, <code>.revoke</code>.</p>
+          <p>Welcome/goodbye messages and anti-link are configured in Settings and Security.</p>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="section" id="section-settings">
+        <div class="topbar"><h2>Bot Settings</h2></div>
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Bot Picture (shown on .menu)</h3>
+          <input type="file" id="pic-upload" accept="image/*" />
+          <button class="primary" onclick="uploadPicture()">Upload</button>
+          <div id="pic-preview" style="margin-top:10px;"></div>
+        </div>
+        <div class="card">
+          <form id="settings-form" class="grid" style="grid-template-columns: repeat(auto-fit,minmax(220px,1fr));"></form>
+          <button class="primary" onclick="saveSettings()">Save Settings</button>
+        </div>
+      </div>
+
+      <!-- APIS -->
+      <div class="section" id="section-apis">
+        <div class="topbar"><h2>API Manager</h2></div>
+        <div id="apis-list"></div>
+      </div>
+
+      <!-- SECURITY -->
+      <div class="section" id="section-security">
+        <div class="topbar"><h2>Security</h2></div>
+        <div class="card">
+          <p>Dashboard login uses a password/PIN set in your environment variables (<code>DASHBOARD_PASSWORD</code>, <code>DASHBOARD_PIN</code>).</p>
+          <p>Anti-link and anti-spam are toggled per group from WhatsApp chat (<code>.antilink on</code>, <code>.antispam on</code>) by group admins.</p>
+          <h3>Blocked Users</h3>
+          <div id="banned-list"></div>
+        </div>
+      </div>
+
+      <!-- LOGS -->
+      <div class="section" id="section-logs">
+        <div class="topbar">
+          <h2>Logs</h2>
+          <input type="text" id="log-search" placeholder="Search logs..." oninput="loadLogs()" />
+        </div>
+        <div class="card" id="logs-container"></div>
+      </div>
+
+      <!-- SERVER -->
+      <div class="section" id="section-server">
+        <div class="topbar"><h2>Server Management</h2></div>
+        <div class="grid" id="server-stats"></div>
+        <div class="card">
+          <button class="danger" onclick="restartServer()">Restart Server Process</button>
+          <button class="ghost" onclick="loadServerStatus()">🔄 Refresh Status</button>
+        </div>
+      </div>
+
+      <!-- BACKUP -->
+      <div class="section" id="section-backup">
+        <div class="topbar"><h2>Backup & Restore</h2></div>
+        <div class="card">
+          <button class="primary" onclick="downloadBackup()">⬇️ Download Backup</button>
+          <h3 style="margin-top:20px;">Restore from File</h3>
+          <input type="file" id="restore-file" accept="application/json" />
+          <button class="ghost" onclick="restoreBackup()">Restore</button>
+        </div>
+      </div>
+
+      <!-- ABOUT -->
+      <div class="section" id="section-about">
+        <div class="topbar"><h2>About</h2></div>
+        <div class="card">
+          <h3>👑 King Veedour MD v4.0.0</h3>
+          <p>Owner: Saeed M Lawal</p>
+          <p>A real, working WhatsApp bot with plugin-based commands, live dashboard, and real phone-number pairing.</p>
+          <p>Built with Node.js, Express, and Baileys.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

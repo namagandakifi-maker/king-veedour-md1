@@ -1,22 +1,37 @@
 {
   "name": "king-veedour-md",
-  "version": "1.0.0",
-  "description": "King Veedour MD - WhatsApp Bot with Web Pairing and Dashboard",
-  "main": "src/server.js",
-  "type": "commonjs",
-  "scripts": {
-    "start": "node src/server.js",
-    "dev": "node src/server.js"
+  "version": "4.0.0",
+  "description": "King Veedour MD - Advanced WhatsApp Bot with Web Dashboard and Pairing",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20.0.0"
   },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "license": "MIT",
+  "author": "Saeed M Lawal (King Veedour)",
   "dependencies": {
+    "@img/sharp-wasm32": "^0.34.5",
     "@whiskeysockets/baileys": "^6.7.9",
-    "@simplewebauthn/server": "^11.0.0",
-    "express": "^4.21.2",
-    "better-sqlite3": "^11.8.1",
+    "axios": "^1.7.9",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
-    "dotenv": "^16.4.7",
-    "express-rate-limit": "^7.5.0",
-    "pino": "^9.6.0"
-  }
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "form-data": "^4.0.1",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "pino": "^9.5.0",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.33.5",
+    "ytdl-core": "^4.11.5"
+  },
+  "allowScripts": {
+    "@whiskeysockets/baileys@6.7.24": true,
+    "protobufjs@7.6.6": true,
+    "sharp@0.33.5": true
+  },
+  "sharp": "^0.34.5"
 }

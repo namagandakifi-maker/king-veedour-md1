@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>King Veedour MD — WhatsApp Pairing</title>
+<link rel="stylesheet" href="/css/style.css" />
+<style>
+  body { display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .pair-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 36px; width: 100%; max-width: 420px; text-align: center; }
+  .pair-box h1 { color: var(--gold-bright); margin-bottom: 4px; }
+  .pair-box p.sub { color: var(--text-dim); font-size: 13px; margin-top: 0; margin-bottom: 24px; }
+  .pair-box input { width: 100%; margin-bottom: 14px; text-align: center; font-size: 16px; }
+  .pair-box button { width: 100%; padding: 12px; font-size: 15px; }
+  .code-display {
+    font-size: 32px; letter-spacing: 6px; font-weight: 800; color: var(--gold-bright);
+    background: var(--bg-alt); border: 1px dashed var(--gold); border-radius: 10px;
+    padding: 20px; margin: 20px 0; display: none;
+  }
+  .status-pill { margin-top: 16px; }
+  .instructions { text-align: left; font-size: 13px; color: var(--text-dim); margin-top: 20px; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <div class="pair-box">
+    <h1>👑 King Veedour MD</h1>
+    <p class="sub">WhatsApp Pairing</p>
+
+    <div id="form">
+      <input type="tel" id="phone" placeholder="+234XXXXXXXXXX" />
+      <button class="primary" onclick="requestCode()">Generate Pairing Code</button>
+    </div>
+
+    <div class="code-display" id="codeBox"></div>
+    <div class="badge" id="statusBadge" style="display:none;"></div>
+
+    <div class="instructions">
+      <strong>How to link:</strong>
+      1. Open WhatsApp on your phone<br/>
+      2. Go to Settings → Linked Devices → Link a Device<br/>
+      3. Tap "Link with phone number instead"<br/>
+      4. Enter the code shown above<br/>
+      5. This page updates automatically once connected
+    </div>
+  </div>
+
+  <script>
+    let poll;
+    async function requestCode() {
+      const phone = document.getElementById('phone').value.replace(/[^0-9]/g, '');
+      if (phone.length < 8) { alert('Enter a valid phone number with country code'); return; }
+      const btn = document.querySelector('#form button');
+      btn.disabled = true; btn.textContent = 'Requesting real code from WhatsApp...';
+      try {
+        const res = await fetch('/api/pairing/request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phoneNumber: phone })
+        });
+        const data = await res.json();
+        btn.disabled = false; btn.textContent = 'Generate Pairing Code';
+        if (!res.ok) { alert(data.error || 'Pairing failed'); return; }
+        const box = document.getElementById('codeBox');
+        box.textContent = data.code;
+        box.style.display = 'block';
+        startPolling();
+      } catch (e) {
+        btn.disabled = false; btn.textContent = 'Generate Pairing Code';
+        alert('Could not reach server');
+      }
+    }
+
+    function startPolling() {
+      clearInterval(poll);
+      poll = setInterval(async () => {
+        const res = await fetch('/api/pairing/status');
+        const data = await res.json();
+        const badge = document.getElementById('statusBadge');
+        badge.style.display = 'inline-flex';
+        const map = {
+          connecting: ['warn', '🟡 Connecting...'],
+          pairing_required: ['warn', '🟡 Pairing Required'],
+          connected: ['online', '🟢 Connected!'],
+          disconnected: ['offline', '🔴 Disconnected'],
+          logged_out: ['offline', '🔴 Logged Out'],
+          error: ['offline', '🔴 Error']
+        };
+        const [cls, label] = map[data.status] || ['warn', data.status];
+        badge.className = 'badge ' + cls;
+        badge.textContent = label;
+        if (data.status === 'connected') clearInterval(poll);
+      }, 3000);
+    }
+    startPolling();
+  </script>
+</body>
+</html>
