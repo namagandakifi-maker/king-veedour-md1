@@ -13,7 +13,6 @@
   "license": "MIT",
   "author": "Saeed M Lawal (King Veedour)",
   "dependencies": {
-    "@img/sharp-wasm32": "^0.34.5",
     "@whiskeysockets/baileys": "^6.7.9",
     "axios": "^1.7.9",
     "cookie-parser": "^1.4.7",
